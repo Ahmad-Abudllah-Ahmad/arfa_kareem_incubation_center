@@ -21,12 +21,12 @@ from django.contrib.auth import logout
 def root_redirect(request):
     user = getattr(request, 'user', None)
     if user and user.is_authenticated:
-        # If trainer-only account lands on example root, log out and send to example login
+        # If trainer-only account lands on core root, log out and send to core login
         if hasattr(user, 'trainer_profile') and not (user.is_staff or hasattr(user, 'csr_profile')):
             logout(request)
             return redirect('login')
         if user.is_staff or hasattr(user, 'csr_profile'):
-            return redirect('admin_dashboard')  # example app admin dashboard
+            return redirect('admin_dashboard')  # core app admin dashboard
         if hasattr(user, 'trainer_profile'):
             return redirect('portal:trainer_dashboard')
     return redirect('login')
@@ -35,5 +35,5 @@ urlpatterns = [
     path('', root_redirect, name='root'),
     path('admin/', admin.site.urls),
     path('management/', include('portal.urls')),
-    path('', include('example.urls')),
+    path('', include('core.urls')),
 ]
