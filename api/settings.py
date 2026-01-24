@@ -29,7 +29,8 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-build-key-placeholder
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['localhost', '*']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.railway.app', '.up.railway.app', '*']
+CSRF_TRUSTED_ORIGINS = ['https://*.railway.app', 'https://*.up.railway.app']
 
 # Application definition
 
@@ -88,34 +89,28 @@ WSGI_APPLICATION = 'api.wsgi.app'
 
 # ## Database configuration with connection pooling
 # Database configuration
-# STRATEGY: Prefer Supabase (PostgreSQL), but fallback to SQLite if credentials are missing.
-# This prevents build crashes on Vercel where 'collectstatic' runs without full production secrets.
+# Railway provides a full PostgreSQL database via DATABASE_URL or individual vars.
+# We prioritize Supabase/Railway Postgres connection.
 pg_host = os.environ.get("PGHOST", "localhost")
 pg_password = os.environ.get("PGPASSWORD")
-is_remote = pg_host != "localhost" and ("supabase" in pg_host or "pooler" in pg_host)
+is_remote = pg_host != "localhost" and ("supabase" in pg_host or "pooler" in pg_host or "railway" in pg_host)
 
-if is_remote and pg_password:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("PGDATABASE", "postgres"),
-            "USER": os.environ.get("PGUSER", "postgres"),
-            "PASSWORD": pg_password,
-            "HOST": pg_host,
-            "PORT": os.environ.get("PGPORT", "5432"),
-            "CONN_MAX_AGE": 0 if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") else 600,
-            "CONN_HEALTH_CHECKS": True,
-            "OPTIONS": {"sslmode": "require"},
-        }
+if is_remote and not pg_password:
+    print("WARNING: PGPASSWORD missing for remote connection. Application may fail to start.")
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("PGDATABASE", "postgres"),
+        "USER": os.environ.get("PGUSER", "postgres"),
+        "PASSWORD": os.environ.get("PGPASSWORD", ""),
+        "HOST": pg_host,
+        "PORT": os.environ.get("PGPORT", "5432"),
+        "CONN_MAX_AGE": 600, # Railway supports persistent connections better than serverless
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {"sslmode": "require"},
     }
-else:
-    print(f"WARNING: Using SQLite. (Remote: {is_remote}, Has Pwd: {bool(pg_password)}). Safe for build/local.")
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / 'db.sqlite3',
-        }
-    }
+}
 
 # PERFORMANCE: In-memory caching for frequently accessed data
 CACHES = {
