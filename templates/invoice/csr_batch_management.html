@@ -21,7 +21,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Batches</div>
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Batches
+                                    </div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_batches }}</div>
                                 </div>
                                 <div class="col-auto">
@@ -36,7 +37,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Batches</div>
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active
+                                        Batches</div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_batches }}</div>
                                 </div>
                                 <div class="col-auto">
@@ -51,7 +53,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Current Students</div>
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Current Students
+                                    </div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800">{{ current_students }}</div>
                                 </div>
                                 <div class="col-auto">
@@ -66,7 +69,8 @@
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total Students</div>
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Total
+                                        Students</div>
                                     <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_students }}</div>
                                 </div>
                                 <div class="col-auto">
@@ -102,22 +106,36 @@
                                     <td>{{ batch.batch_number }}</td>
                                     <td>
                                         {% if batch.status == 'active' %}
-                                            <span class="text-dark font-weight-bold">Active</span>
+                                        <span class="text-dark font-weight-bold">Active</span>
                                         {% else %}
-                                            <span class="text-dark font-weight-bold">Inactive</span>
+                                        <span class="text-dark font-weight-bold">Inactive</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         {% if batch.created_by %}
-                                            {{ batch.created_by.user.get_full_name|default:batch.created_by.user.username }}
+                                        {{ batch.created_by.user.get_full_name|default:batch.created_by.user.username }}
                                         {% else %}
-                                            <span class="text-muted">Admin</span>
+                                        <span class="text-muted">Admin</span>
                                         {% endif %}
                                     </td>
                                     <td>{{ batch.created_at|date:"M d, Y" }}</td>
                                     <td>{{ batch.student_count }}</td>
                                     <td>
-                                        <span class="text-muted">View Only</span>
+                                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                            data-bs-target="#editBatchModal{{ batch.id }}">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </button>
+                                        {% if batch.student_count == 0 %}
+                                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                            data-bs-target="#deleteBatchModal{{ batch.id }}">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                        {% else %}
+                                        <button type="button" class="btn btn-sm btn-secondary" disabled
+                                            title="Cannot delete: batch has students">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                        {% endif %}
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -135,7 +153,8 @@
 </div>
 
 <!-- Add Batch Modal -->
-<div class="modal fade" id="addBatchModal" tabindex="-1" role="dialog" aria-labelledby="addBatchModalLabel" aria-hidden="true">
+<div class="modal fade" id="addBatchModal" tabindex="-1" role="dialog" aria-labelledby="addBatchModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -146,6 +165,7 @@
             </div>
             <form method="post">
                 {% csrf_token %}
+                <input type="hidden" name="action" value="add">
                 <div class="modal-body">
                     <div class="form-group">
                         <label for="batch_number">Batch Number</label>
@@ -162,14 +182,90 @@
     </div>
 </div>
 
+<!-- Edit and Delete Modals for each batch -->
+{% for batch in batches %}
+<!-- Edit Batch Modal -->
+<div class="modal fade" id="editBatchModal{{ batch.id }}" tabindex="-1" role="dialog"
+    aria-labelledby="editBatchModalLabel{{ batch.id }}" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editBatchModalLabel{{ batch.id }}">Edit Batch</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" name="batch_id" value="{{ batch.id }}">
+                <div class="modal-body">
+                    <div class="form-group mb-3">
+                        <label for="edit_batch_number_{{ batch.id }}">Batch Number</label>
+                        <input type="text" class="form-control" id="edit_batch_number_{{ batch.id }}"
+                            name="batch_number" value="{{ batch.batch_number }}" required>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="edit_status_{{ batch.id }}">Status</label>
+                        <select class="form-control" id="edit_status_{{ batch.id }}" name="status">
+                            <option value="active" {% if batch.status == 'active' %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if batch.status == 'inactive' %}selected{% endif %}>Inactive
+                            </option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <small><i class="fas fa-info-circle"></i> This batch has <strong>{{ batch.student_count
+                                }}</strong> student(s) enrolled.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if batch.student_count == 0 %}
+<!-- Delete Batch Modal -->
+<div class="modal fade" id="deleteBatchModal{{ batch.id }}" tabindex="-1" role="dialog"
+    aria-labelledby="deleteBatchModalLabel{{ batch.id }}" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteBatchModalLabel{{ batch.id }}">Delete Batch</h5>
+                <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="batch_id" value="{{ batch.id }}">
+                <div class="modal-body">
+                    <p>Are you sure you want to delete batch <strong>{{ batch.batch_number }}</strong>?</p>
+                    <p class="text-danger"><i class="fas fa-exclamation-triangle"></i> This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete Batch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
 <script>
-// Initialize DataTable for better table functionality
-$(document).ready(function() {
-    $('#batchTable').DataTable({
-        "order": [[ 3, "desc" ]], // Sort by created date descending
-        "pageLength": 25,
-        "responsive": true
+    // Initialize DataTable for better table functionality
+    $(document).ready(function () {
+        $('#batchTable').DataTable({
+            "order": [[3, "desc"]], // Sort by created date descending
+            "pageLength": 25,
+            "responsive": true
+        });
     });
-});
 </script>
 {% endblock %}

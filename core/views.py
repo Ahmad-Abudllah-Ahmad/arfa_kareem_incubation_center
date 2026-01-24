@@ -123,14 +123,13 @@ def login_view(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
             return redirect('admin_dashboard')
+        elif hasattr(request.user, 'csr_profile'):
+            return redirect('csr_dashboard')
+        elif hasattr(request.user, 'trainer_profile'):
+            return redirect('portal:trainer_dashboard')
         else:
-            # Check if user is a CSR
-            try:
-                csr = request.user.csr_profile
-                return redirect('csr_dashboard')
-            except:
-                messages.info(request, 'You are logged in but not assigned to any role.')
-                return redirect('login')
+            messages.info(request, 'You are logged in but not assigned to any role.')
+            return redirect('login')
         
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -144,14 +143,13 @@ def login_view(request):
             
             if user.is_staff:
                 return redirect('admin_dashboard')
+            elif hasattr(user, 'csr_profile'):
+                return redirect('csr_dashboard')
+            elif hasattr(user, 'trainer_profile'):
+                return redirect('portal:trainer_dashboard')
             else:
-                # Check if user is a CSR
-                try:
-                    csr = user.csr_profile
-                    return redirect('csr_dashboard')
-                except:
-                    messages.warning(request, 'Your account is not assigned to any role. Please contact an administrator.')
-                    return redirect('login')
+                messages.warning(request, 'Your account is not assigned to any role. Please contact an administrator.')
+                return redirect('login')
         else:
             messages.error(request, 'Username or password is incorrect.')
     
@@ -660,20 +658,63 @@ def csr_batch_management(request):
         messages.error(request, 'You do not have permission to access batch management.')
         return redirect('csr_dashboard')
     
-    # Handle batch creation
+    # Handle POST requests
     if request.method == 'POST':
-        batch_number = request.POST.get('batch_number')
+        action = request.POST.get('action', 'add')
         
-        if not batch_number:
-            messages.error(request, 'Batch number is required.')
-        elif Batch.objects.filter(batch_number=batch_number).exists():
-            messages.error(request, 'A batch with this number already exists.')
-        else:
-            batch = Batch.objects.create(
-                batch_number=batch_number,
-                created_by=csr
-            )
-            messages.success(request, f'Batch {batch_number} created successfully.')
+        if action == 'add':
+            # Handle batch creation
+            batch_number = request.POST.get('batch_number')
+            
+            if not batch_number:
+                messages.error(request, 'Batch number is required.')
+            elif Batch.objects.filter(batch_number=batch_number).exists():
+                messages.error(request, 'A batch with this number already exists.')
+            else:
+                batch = Batch.objects.create(
+                    batch_number=batch_number,
+                    created_by=csr
+                )
+                messages.success(request, f'Batch {batch_number} created successfully.')
+        
+        elif action == 'edit':
+            # Handle batch edit
+            batch_id = request.POST.get('batch_id')
+            batch_number = request.POST.get('batch_number')
+            status = request.POST.get('status', 'active')
+            
+            try:
+                batch = Batch.objects.get(id=batch_id)
+                
+                # Check if new batch number already exists (excluding current batch)
+                if batch_number != batch.batch_number and Batch.objects.filter(batch_number=batch_number).exists():
+                    messages.error(request, 'A batch with this number already exists.')
+                else:
+                    batch.batch_number = batch_number
+                    batch.status = status
+                    batch.save()
+                    messages.success(request, f'Batch {batch_number} updated successfully.')
+            except Batch.DoesNotExist:
+                messages.error(request, 'Batch not found.')
+        
+        elif action == 'delete':
+            # Handle batch delete
+            batch_id = request.POST.get('batch_id')
+            
+            try:
+                batch = Batch.objects.get(id=batch_id)
+                
+                # Check if batch has students
+                if batch.students.exists():
+                    messages.error(request, f'Cannot delete batch {batch.batch_number}. It has {batch.students.count()} student(s) enrolled. Please reassign or remove students first.')
+                else:
+                    batch_number = batch.batch_number
+                    batch.delete()
+                    messages.success(request, f'Batch {batch_number} deleted successfully.')
+            except Batch.DoesNotExist:
+                messages.error(request, 'Batch not found.')
+        
+        return redirect('csr_batch_management')
     
     # Get all batches with counts
     batches = Batch.objects.all().order_by('-created_at')

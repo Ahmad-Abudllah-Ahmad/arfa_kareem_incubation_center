@@ -376,68 +376,121 @@ def trainer_dashboard(request):
     """Trainer dashboard"""
     trainer = request.user.trainer_profile
     assigned_courses = TrainerCourse.objects.filter(trainer=trainer, is_active=True).select_related('course', 'batch')
-    # Total students respects batch and schedule if set on assignment
+    
+    # Calculate Total Students
+    # Optimization: If the number of courses is large, this loop could be slow.
+    # However, given the conditional logic (schedule filtering), a python loop is acceptable for typical trainer loads (<20 courses).
     total_students = 0
-    for tc in assigned_courses:
+    assigned_courses_list = list(assigned_courses) # caching the queryset
+    
+    for tc in assigned_courses_list:
         schedule = getattr(tc, 'schedule', None)
         students_qs = _students_for_assignment(tc.course, tc.batch, schedule)
         total_students += students_qs.count()
+        
     # Today's completed lectures for this trainer
     today = timezone.now().date()
-    todays_lectures = Lecture.objects.filter(trainer_course__trainer=trainer, date=today, attendances__isnull=False).distinct().count()
+    todays_lectures = Lecture.objects.filter(
+        trainer_course__trainer=trainer, 
+        date=today, 
+        attendances__isnull=False
+    ).distinct().count()
+
     # Compute pending weekly feedbacks for modal enforcement
     def _iso_week_bounds(date_obj):
-        # Monday as start of ISO week
         start = date_obj - timedelta(days=date_obj.weekday())
         end = start + timedelta(days=6)
         return start, end
 
-    today = timezone.now().date()
     week_start, week_end = _iso_week_bounds(today)
-
-    # Find assignments with required classes reached this week (consider schedule)
+    
+    # OPTIMIZATION: Bulk fetch lectures held this week for ALL assigned courses
+    # Group by trainer_course_id
+    lectures_held_qs = Lecture.objects.filter(
+        trainer_course__in=assigned_courses,
+        date__gte=week_start,
+        date__lte=week_end,
+        attendances__isnull=False,
+    ).values('trainer_course').annotate(held_count=Count('date', distinct=True))
+    
+    held_map = {item['trainer_course']: item['held_count'] for item in lectures_held_qs}
+    
+    # OPTIMIZATION: Bulk fetch existing feedbacks for this week
+    existing_feedbacks = TrainerWeeklyFeedback.objects.filter(
+        trainer=trainer,
+        week_start=week_start
+    )
+    feedback_map = {f.trainer_course_id: f for f in existing_feedbacks}
+    
+    feedbacks_to_create = []
+    feedbacks_to_update = []
     pending_feedbacks = []
-    for tc in assigned_courses:
+    
+    for tc in assigned_courses_list:
         schedule = getattr(tc, 'schedule', None)
         required = 2 if (schedule == 'weekend') else 3
-        # Count distinct lecture days with any attendance in this ISO week
-        held = Lecture.objects.filter(
-            trainer_course=tc,
-            date__gte=week_start,
-            date__lte=week_end,
-            attendances__isnull=False,
-        ).values('date').distinct().count()
-        # Create or get feedback stub for this week
-        feedback, created = TrainerWeeklyFeedback.objects.get_or_create(
-            trainer_course=tc,
-            trainer=tc.trainer,
-            week_start=week_start,
-            defaults={
-                'week_end': week_end,
-                'classes_required': required,
-                'classes_held': held,
-            }
-        )
-        # Update counts if changed
-        if not created and feedback.classes_held != held:
-            feedback.classes_held = held
-            feedback.classes_required = required
-            feedback.save(update_fields=['classes_held', 'classes_required'])
-        # Determine if it should be enforced now
+        
+        # Get held count from map (default 0)
+        held = held_map.get(tc.id, 0)
+        
+        feedback = feedback_map.get(tc.id)
+        
+        if not feedback:
+            # Prepare for creation
+            feedback = TrainerWeeklyFeedback(
+                trainer_course=tc,
+                trainer=trainer,
+                week_start=week_start,
+                week_end=week_end,
+                classes_required=required,
+                classes_held=held
+            )
+            feedbacks_to_create.append(feedback)
+            # Temporarily add to map so we can use it in logic below (though ID will be missing until save)
+            # Actually, for the pending logic, we need the ID. Use bulk_create later, but for now we might skip strictly ID-dependent logic if ID missing?
+            # Wait, the frontend needs feedback_id. So we MUST save created feedbacks before constructing pending_feedbacks list.
+        else:
+            # Check if update needed
+            if feedback.classes_held != held or feedback.classes_required != required:
+                feedback.classes_held = held
+                feedback.classes_required = required
+                feedbacks_to_update.append(feedback)
+
+    # Perform DB writes
+    if feedbacks_to_create:
+        Created_objs = TrainerWeeklyFeedback.objects.bulk_create(feedbacks_to_create)
+        # bulk_create returns objects with IDs (in Postgres).
+        # We need to map them back to TCs to use in the loop below?
+        # Or just re-loop through created objects.
+        for f in Created_objs:
+            feedback_map[f.trainer_course_id] = f
+            
+    if feedbacks_to_update:
+        TrainerWeeklyFeedback.objects.bulk_update(feedbacks_to_update, ['classes_held', 'classes_required'])
+
+    # Re-loop to build response list (now that all feedbacks exist and are updated)
+    for tc in assigned_courses_list:
+        feedback = feedback_map.get(tc.id)
+        if not feedback: 
+            # Should not happen if logic above correct
+            continue
+            
+        schedule = getattr(tc, 'schedule', None)
         is_weekdays = (schedule != 'weekend')
         enforce_day = 5 if is_weekdays else 0  # Saturday (5) or Monday (0)
-        # Relax: open if forced by admin regardless of day, otherwise on configured day with >=1 class
+        
         should_enforce = (
-            (feedback.force_open) or ((held >= 1) and (today.weekday() == enforce_day))
+            (feedback.force_open) or ((feedback.classes_held >= 1) and (today.weekday() == enforce_day))
         ) and (not feedback.is_submitted)
+        
         if should_enforce:
             pending_feedbacks.append({
                 'feedback_id': feedback.id,
                 'trainer_course_id': tc.id,
                 'course_name': tc.course.name,
                 'batch': getattr(tc.batch, 'batch_number', ''),
-                'required': required,
-                'held': held,
+                'required': feedback.classes_required,
+                'held': feedback.classes_held,
                 'forced': feedback.force_open,
             })
 

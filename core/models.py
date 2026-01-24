@@ -50,10 +50,17 @@ class Batch(models.Model):
     ]
     
     batch_number = models.CharField(max_length=50, unique=True)
-    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active', help_text="Batch status - inactive batches are considered completed")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active', db_index=True, help_text="Batch status - inactive batches are considered completed")
     created_by = models.ForeignKey(CSRProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='batches')
-    created_at = models.DateTimeField(default=timezone.now)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        indexes = [
+            models.Index(fields=['status', 'created_at']),
+            models.Index(fields=['-created_at']),
+        ]
+        ordering = ['-created_at']
     
     def __str__(self):
         return f"Batch {self.batch_number}"
@@ -93,19 +100,28 @@ class Student(models.Model):
     discounted_price = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     advance_payment = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     total_amount = models.IntegerField(default=0, validators=[MinValueValidator(0)], help_text="Total amount including advance payment and second installment")
-    schedule = models.CharField(max_length=15, choices=SCHEDULE_CHOICES, default='weekend')
+    schedule = models.CharField(max_length=15, choices=SCHEDULE_CHOICES, default='weekend', db_index=True)
     second_installment = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     balance = models.IntegerField(default=0, validators=[MinValueValidator(0)], help_text="Balance amount to be paid")
     second_installment_due_date = models.DateField(null=True, blank=True, help_text="Due date for second installment payment")
     due_date = models.DateField(null=True, blank=True, help_text="Date when pending invoice was generated")
     invoice_number = models.CharField(max_length=50, blank=True, null=True, help_text="Unique invoice number for this student")
-    payment_status = models.CharField(max_length=10, choices=PAYMENT_STATUS_CHOICES, default='pending')
+    payment_status = models.CharField(max_length=10, choices=PAYMENT_STATUS_CHOICES, default='pending', db_index=True)
     payment_method = models.CharField(max_length=10, choices=PAYMENT_METHOD_CHOICES, default='cash', help_text="Payment method used by the student")
     # Persist creator CSR name so it remains if CSR profile is deleted
     created_by_name = models.CharField(max_length=100, blank=True, help_text="Name of CSR who enrolled the student (immutable)")
-    created_by = models.ForeignKey(CSRProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='students')
-    created_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey(CSRProfile, on_delete=models.SET_NULL, null=True, blank=True, related_name='students', db_index=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        indexes = [
+            models.Index(fields=['batch', 'created_at']),
+            models.Index(fields=['created_by', 'created_at']),
+            models.Index(fields=['payment_status', 'created_at']),
+            models.Index(fields=['-created_at']),
+        ]
+        ordering = ['-created_at']
     
     def save(self, *args, **kwargs):
         """Persist creator CSR name and handle payment status changes."""

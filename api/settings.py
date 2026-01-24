@@ -54,17 +54,15 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'api.host_routing.HostRoutingMiddleware',
-    'api.host_access_guard.HostAccessGuardMiddleware',
 ]
 
 ROOT_URLCONF = 'api.urls'
 
+# Template configuration with caching for production
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
         'DIRS': [os.path.join(BASE_DIR, 'templates')],
-        'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
@@ -72,38 +70,62 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
+            # Template caching for production (faster template loading)
+            'loaders': [
+                ('django.template.loaders.cached.Loader', [
+                    'django.template.loaders.filesystem.Loader',
+                    'django.template.loaders.app_directories.Loader',
+                ]),
+            ] if not DEBUG else [
+                'django.template.loaders.filesystem.Loader',
+                'django.template.loaders.app_directories.Loader',
+            ],
         },
     },
 ]
 
 WSGI_APPLICATION = 'api.wsgi.app'
 
-# ## Database configuration
-if os.environ.get("POSTGRES_HOST", os.environ.get("PGHOST", "localhost")) == "localhost":
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("PGDATABASE", "postgres"),
-            "USER": os.environ.get("PGUSER", "postgres"),
-            "PASSWORD": os.environ.get("PGPASSWORD", ""),
-            "HOST": os.environ.get("PGHOST", "localhost"),
-            "PORT": os.environ.get("PGPORT", "5432"),
+# ## Database configuration with connection pooling
+# Strict Database Configuration: Supabase Only
+pg_host = os.environ.get("PGHOST", "localhost")
+is_remote = pg_host != "localhost" and ("supabase" in pg_host or "pooler" in pg_host)
+
+if is_remote and not os.environ.get("PGPASSWORD"):
+    raise ValueError("Missing PGPASSWORD environment variable for remote Supabase connection.")
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("PGDATABASE", "postgres"),
+        "USER": os.environ.get("PGUSER", "postgres"),
+        "PASSWORD": os.environ.get("PGPASSWORD", ""),
+        "HOST": pg_host,
+        "PORT": os.environ.get("PGPORT", "5432"),
+        # PERFORMANCE: Keep connections alive for 10 minutes (600 seconds)
+        # This dramatically reduces connection overhead for Supabase on VPS/Container.
+        # However, for Serverless (Vercel/AWS Lambda), we MUST disable persistent 
+        # connections to prevent "closed connection" errors on wake-up.
+        "CONN_MAX_AGE": 0 if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") else 600,
+        # PERFORMANCE: Enable connection health checks
+        "CONN_HEALTH_CHECKS": True,
+        "OPTIONS": {
+            "sslmode": "require",
+        } if is_remote else {}
+    }
+}
+
+# PERFORMANCE: In-memory caching for frequently accessed data
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+        'TIMEOUT': 300,  # 5 minutes default cache timeout
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,
         }
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.environ.get("POSTGRES_DATABASE", os.environ.get("PGDATABASE")),
-            "USER": os.environ.get("POSTGRES_USER", os.environ.get("PGUSER")),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", os.environ.get("PGPASSWORD")),
-            "HOST": os.environ.get("POSTGRES_HOST", os.environ.get("PGHOST")),
-            "PORT": os.environ.get("POSTGRES_PORT", os.environ.get("PGPORT")),
-            "OPTIONS": {
-                "sslmode": os.environ.get("POSTGRES_SSLMODE", "require"),
-            },
-        }
-    }
+}
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -130,13 +152,36 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles', "static")
-MEDIA_ROOT = BASE_DIR / 'Static'
+MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
 
-# WhiteNoise configuration
+# WhiteNoise configuration - compressed static files for speed
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_MANIFEST_STRICT = False
 WHITENOISE_ALLOW_ALL_ORIGINS = True
+
+# Supabase Storage (S3 Compatible) Configuration
+# Only used if AWS_ACCESS_KEY_ID is set in environment
+if os.environ.get('AWS_ACCESS_KEY_ID'):
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+    AWS_STORAGE_BUCKET_NAME = os.environ.get('AWS_STORAGE_BUCKET_NAME', 'media')
+    AWS_S3_ENDPOINT_URL = os.environ.get('AWS_S3_ENDPOINT_URL', f"{os.environ.get('SUPABASE_URL', '')}/storage/v1/s3")
+    AWS_S3_REGION_NAME = os.environ.get('AWS_S3_REGION_NAME', 'ap-south-1')  # Customize region if needed
+    AWS_S3_FILE_OVERWRITE = False
+    
+    # For Supabase we might need signature version
+    AWS_S3_SIGNATURE_VERSION = 's3v4'
+    AWS_S3_ADDRESSING_STYLE = "path"
+    
+    print("Using Supabase Storage (S3) for media files.")
+else:
+    # Fallback to local file system but warn in production
+    if not DEBUG:
+        print("WARNING: AWS_ACCESS_KEY_ID not set. Using local file storage for media. This is transient on serverless.")
+    DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -150,3 +195,40 @@ LOGOUT_REDIRECT_URL = 'portal:portal_login'
 # Session cookie hardening (host-scoped by default; secure in production)
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = not DEBUG
+
+# PERFORMANCE: Use database-backed sessions with caching
+SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
+
+# Supabase Auth Configuration
+SUPABASE_JWT_SECRET = os.environ.get('SUPABASE_JWT_SECRET')
+
+# Rest Framework Configuration
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'api.authentication.SupabaseAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+}
+
+# PERFORMANCE: Data upload settings
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5242880  # 5MB
+
+# PERFORMANCE: Logging configuration (minimal in production)
+if not DEBUG:
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {
+            'console': {
+                'class': 'logging.StreamHandler',
+            },
+        },
+        'root': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+        },
+    }

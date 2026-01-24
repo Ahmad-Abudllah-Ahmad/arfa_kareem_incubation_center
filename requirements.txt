@@ -4,3 +4,11 @@ python-dotenv
 psycopg2-binary
 openpyxl
 xlsxwriter
+PyJWT
+cryptography
+requests
+djangorestframework
+django-storages
+boto3
+whitenoise
+gunicorn

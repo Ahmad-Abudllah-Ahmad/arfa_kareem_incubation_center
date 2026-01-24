@@ -5,178 +5,205 @@
 {% block page_subtitle %}<p class="text-sm text-muted-foreground">Welcome back, {{ trainer.name }}!</p>{% endblock %}
 
 {% block sidebar_nav %}
-    {% include 'portal/trainer/_sidebar.html' %}
+{% include 'portal/trainer/_sidebar.html' %}
 {% endblock %}
 
 {% block content %}
-    <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <!-- Total Courses -->
-        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-muted-foreground">Assigned Courses</p>
-                    <p class="text-3xl font-bold text-foreground">{{ total_courses }}</p>
-                </div>
-                <div class="w-12 h-12 bg-chart-1 rounded-md flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                </div>
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <!-- Total Courses -->
+    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-muted-foreground">Assigned Courses</p>
+                <p class="text-3xl font-bold text-foreground">{{ total_courses }}</p>
             </div>
-        </div>
-
-        <!-- Total Students -->
-        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-muted-foreground">Total Students</p>
-                    <p class="text-3xl font-bold text-foreground">{{ total_students }}</p>
-                </div>
-                <div class="w-12 h-12 bg-chart-2 rounded-md flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
-                    </svg>
-                </div>
-            </div>
-        </div>
-
-        <!-- Today's Lectures -->
-        <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm font-medium text-muted-foreground">Today's Lectures</p>
-                    <p class="text-3xl font-bold text-foreground">{{ todays_lectures }}</p>
-                </div>
-                <div class="w-12 h-12 bg-chart-3 rounded-md flex items-center justify-center">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                    </svg>
-                </div>
+            <div class="w-12 h-12 bg-chart-1 rounded-md flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                    </path>
+                </svg>
             </div>
         </div>
     </div>
 
-    <!-- Assigned Courses -->
-    <div class="bg-card border border-border rounded-lg shadow-sm">
-        <div class="p-6 border-b border-border">
-            <h3 class="text-lg font-semibold text-foreground">Your Assigned Courses</h3>
-            <p class="text-sm text-muted-foreground">Track progress and manage attendance for your courses</p>
+    <!-- Total Students -->
+    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-muted-foreground">Total Students</p>
+                <p class="text-3xl font-bold text-foreground">{{ total_students }}</p>
+            </div>
+            <div class="w-12 h-12 bg-chart-2 rounded-md flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z">
+                    </path>
+                </svg>
+            </div>
         </div>
-        
-        {% if assigned_courses %}
-            <div class="p-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {% for trainer_course in assigned_courses %}
-                        <div class="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-200">
-                            <div class="flex items-start justify-between gap-4">
-                                <div class="flex-1 min-w-0">
-                                    <h4 class="text-lg font-semibold text-foreground truncate">{{ trainer_course.course.name }}</h4>
-                                    <p class="mt-1 text-sm text-muted-foreground">{{ trainer_course.course.duration }}{% if trainer_course.batch %} • {{ trainer_course.batch.batch_number }}{% endif %}</p>
+    </div>
 
-                                    <!-- Progress Bar -->
-                                    <div class="mt-4">
-                                        <div class="flex items-center justify-between text-sm mb-2">
-                                            <span class="text-foreground">Progress</span>
-                                            <span class="text-muted-foreground">{{ trainer_course.progress_percentage }}%</span>
-                                        </div>
-                                        <div class="w-full bg-border rounded-full h-2 overflow-hidden">
-                                            <div class="bg-primary h-2 rounded-full transition-all duration-300" style="width: {{ trainer_course.progress_percentage }}%"></div>
-                                        </div>
-                                    </div>
+    <!-- Today's Lectures -->
+    <div class="bg-card border border-border rounded-lg p-6 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-muted-foreground">Today's Lectures</p>
+                <p class="text-3xl font-bold text-foreground">{{ todays_lectures }}</p>
+            </div>
+            <div class="w-12 h-12 bg-chart-3 rounded-md flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                    </path>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
 
-                                    <!-- Course Stats -->
-                                    <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
-                                        <div>
-                                            <p class="text-muted-foreground">Total Lectures</p>
-                                            <p class="font-semibold text-foreground">{{ trainer_course.total_lectures }}</p>
-                                        </div>
-                                        <div>
-                                            <p class="text-muted-foreground">Completed</p>
-                                            <p class="font-semibold text-foreground">{{ trainer_course.completed_lectures }}</p>
-                                        </div>
-                                    </div>
+<!-- Assigned Courses -->
+<div class="bg-card border border-border rounded-lg shadow-sm">
+    <div class="p-6 border-b border-border">
+        <h3 class="text-lg font-semibold text-foreground">Your Assigned Courses</h3>
+        <p class="text-sm text-muted-foreground">Track progress and manage attendance for your courses</p>
+    </div>
+
+    {% if assigned_courses %}
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for trainer_course in assigned_courses %}
+            <div
+                class="bg-card border border-border rounded-lg p-6 shadow-sm hover:shadow-md transition-all duration-200">
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-lg font-semibold text-foreground truncate">{{ trainer_course.course.name }}</h4>
+                        <p class="mt-1 text-sm text-muted-foreground">{{ trainer_course.course.duration }}{% if trainer_course.batch %} • {{ trainer_course.batch.batch_number }}{% endif %}</p>
+
+                        <!-- Progress Bar -->
+                        <div class="mt-4">
+                            <div class="flex items-center justify-between text-sm mb-2">
+                                <span class="text-foreground">Progress</span>
+                                <span class="text-muted-foreground">{{ trainer_course.progress_percentage }}%</span>
+                            </div>
+                            <div class="w-full bg-border rounded-full h-2 overflow-hidden">
+                                <div class="bg-primary h-2 rounded-full transition-all duration-300"
+                                    style="--progress: {{ trainer_course.progress_percentage }}%; width: var(--progress);">
                                 </div>
                             </div>
+                        </div>
 
-                            <!-- Action Buttons -->
-                            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {% if trainer_course.completed_lectures >= trainer_course.total_lectures %}
-                                    <span class="w-full inline-flex items-center justify-center bg-green-600 text-white py-2.5 px-4 rounded-md text-sm font-medium opacity-70 cursor-not-allowed">Completed</span>
-                                {% else %}
-                                    <a href="{% url 'portal:trainer_start_attendance' trainer_course.id %}"
-                                       class="w-full inline-flex items-center justify-center bg-chart-2 text-white py-2.5 px-4 rounded-md text-sm font-medium hover:opacity-90 transition-opacity">
-                                        Mark Attendance
-                                    </a>
-                                {% endif %}
-                                <a href="{% url 'portal:trainer_course_detail' trainer_course.id %}"
-                                   class="w-full inline-flex items-center justify-center border border-border text-foreground bg-card py-2.5 px-4 rounded-md text-sm font-medium hover:bg-muted transition-colors">
-                                    View Details
-                                </a>
+                        <!-- Course Stats -->
+                        <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <p class="text-muted-foreground">Total Lectures</p>
+                                <p class="font-semibold text-foreground">{{ trainer_course.total_lectures }}</p>
+                            </div>
+                            <div>
+                                <p class="text-muted-foreground">Completed</p>
+                                <p class="font-semibold text-foreground">{{ trainer_course.completed_lectures }}</p>
                             </div>
                         </div>
-                    {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {% if trainer_course.completed_lectures >= trainer_course.total_lectures %}
+                    <span
+                        class="w-full inline-flex items-center justify-center bg-green-600 text-white py-2.5 px-4 rounded-md text-sm font-medium opacity-70 cursor-not-allowed">Completed</span>
+                    {% else %}
+                    <a href="{% url 'portal:trainer_start_attendance' trainer_course.id %}"
+                        class="w-full inline-flex items-center justify-center bg-chart-2 text-white py-2.5 px-4 rounded-md text-sm font-medium hover:opacity-90 transition-opacity">
+                        Mark Attendance
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'portal:trainer_course_detail' trainer_course.id %}"
+                        class="w-full inline-flex items-center justify-center border border-border text-foreground bg-card py-2.5 px-4 rounded-md text-sm font-medium hover:bg-muted transition-colors">
+                        View Details
+                    </a>
                 </div>
             </div>
-        {% else %}
-            <div class="p-12 text-center">
-                <div class="text-muted-foreground">
-                    <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                    <h3 class="text-xl font-semibold text-foreground mb-2">No Courses Assigned</h3>
-                    <p class="text-muted-foreground">You haven't been assigned any courses yet.</p>
-                    <p class="text-sm text-muted-foreground mt-2">Contact your administrator to get started.</p>
-                </div>
-            </div>
-        {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="p-12 text-center">
+        <div class="text-muted-foreground">
+            <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
+                </path>
+            </svg>
+            <h3 class="text-xl font-semibold text-foreground mb-2">No Courses Assigned</h3>
+            <p class="text-muted-foreground">You haven't been assigned any courses yet.</p>
+            <p class="text-sm text-muted-foreground mt-2">Contact your administrator to get started.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Activity -->
+{% if assigned_courses %}
+<div class="mt-8 bg-card border border-border rounded-lg shadow-sm">
+    <div class="p-6 border-b border-border">
+        <h3 class="text-lg font-semibold text-foreground">Recent Activity</h3>
+        <p class="text-sm text-muted-foreground">Your latest attendance records and course updates</p>
     </div>
 
-    <!-- Recent Activity -->
-    {% if assigned_courses %}
-        <div class="mt-8 bg-card border border-border rounded-lg shadow-sm">
-            <div class="p-6 border-b border-border">
-                <h3 class="text-lg font-semibold text-foreground">Recent Activity</h3>
-                <p class="text-sm text-muted-foreground">Your latest attendance records and course updates</p>
-            </div>
-            
-            <div class="p-6">
-                <div class="text-center py-8 text-muted-foreground">
-                    <svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <p class="text-lg font-medium">No recent activity</p>
-                    <p class="text-sm">Start marking attendance to see your activity here</p>
-                </div>
-            </div>
+    <div class="p-6">
+        <div class="text-center py-8 text-muted-foreground">
+            <svg class="w-12 h-12 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                </path>
+            </svg>
+            <p class="text-lg font-medium">No recent activity</p>
+            <p class="text-sm">Start marking attendance to see your activity here</p>
         </div>
-    {% endif %}
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
+
+{{ pending_feedbacks_json|json_script:"pending-feedbacks-data" }}
 <script>
     // Weekly Feedback Modal Enforcement with Real-time Polling
-    (function() {
-        const pendingFromContext = {{ pending_feedbacks_json|default:'[]'|safe }};
+    (function () {
+        const pendingFromContext = JSON.parse(document.getElementById('pending-feedbacks-data').textContent || '[]');
         let modalOpen = false;
         let pollInterval = null;
-        
+
         let currentOverlay = null;
         function openFeedbackModal(item) {
             if (modalOpen) return; // Prevent multiple modals
+
+            // Validate item has required data
+            if (!item || (!item.feedback_id && !item.id)) {
+                console.error('Invalid feedback item - missing ID:', item);
+                return;
+            }
+
             modalOpen = true;
             console.log('Opening feedback modal for item:', item);
+
+            // Normalize item data with fallbacks
+            const normalizedItem = {
+                feedback_id: item.feedback_id || item.id,
+                trainer_course_id: item.trainer_course_id || null,
+                course_name: item.course_name || 'Unknown Course',
+                batch: item.batch || '',
+                forced: !!item.forced
+            };
+
             try {
                 // Persist until successful submission
-                localStorage.setItem('pending_feedback_item', JSON.stringify({
-                    feedback_id: item.feedback_id || item.id,
-                    trainer_course_id: item.trainer_course_id || null,
-                    course_name: item.course_name || 'Course',
-                    batch: item.batch || '',
-                    forced: !!item.forced
-                }));
-            } catch (e) {}
-            
+                localStorage.setItem('pending_feedback_item', JSON.stringify(normalizedItem));
+            } catch (e) { }
+
             const overlay = document.createElement('div');
             overlay.id = 'feedback-overlay';
             overlay.style.position = 'fixed';
@@ -200,18 +227,27 @@
             modal.style.boxShadow = '0 10px 30px rgba(0,0,0,0.2)';
             modal.style.pointerEvents = 'auto';
 
-            const forcedText = item.forced ? ' (Admin Requested)' : '';
-            const courseDisplay = `${item.course_name}${item.batch ? ' • Batch ' + item.batch : ''}`;
+            const forcedText = normalizedItem.forced ? ' (Admin Requested)' : '';
+            const courseDisplay = `${normalizedItem.course_name}${normalizedItem.batch ? ' • Batch ' + normalizedItem.batch : ''}`;
             modal.innerHTML = `
-                <div class="mb-4 p-3 bg-primary/10 border border-primary/20 rounded">
-                    <h3 class="text-lg font-semibold text-primary">Weekly Feedback Required</h3>
-                    <p class="text-sm text-foreground mt-1">Course: <strong>${courseDisplay}</strong>${forcedText}</p>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="p-3 bg-primary/10 border border-primary/20 rounded flex-1">
+                        <h3 class="text-lg font-semibold text-primary">Weekly Feedback Required</h3>
+                        <p class="text-sm text-foreground mt-1">Course: <strong>${courseDisplay}</strong>${forcedText}</p>
+                    </div>
+                    <button id="close-feedback-modal" class="ml-4 text-muted-foreground hover:text-foreground p-2 rounded hover:bg-muted transition-colors" title="Close">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
                 </div>
                 <p class="text-sm text-muted-foreground mb-4">Please enter exactly 5 feedback questions. You cannot proceed without submitting.</p>
                 <div id="question-list" class="space-y-3">
-                    ${Array.from({length:5}).map((_,i)=>`<input type="text" class="w-full border border-border rounded px-3 py-2 bg-background text-foreground" placeholder="Question ${i+1}" data-qindex="${i+1}" required />`).join('')}
+                    ${Array.from({ length: 5 }).map((_, i) => `<input type="text" class="w-full border border-border rounded px-3 py-2 bg-background text-foreground" placeholder="Question ${i + 1}" data-qindex="${i + 1}" required />`).join('')}
                 </div>
-                <div class="mt-6 flex justify-end">
+                <div class="mt-6 flex justify-end gap-3">
+                    <button id="cancel-feedback" class="border border-border text-foreground px-4 py-2 rounded hover:bg-muted transition-colors">Cancel</button>
                     <button id="submit-questions" class="bg-primary text-primary-foreground px-4 py-2 rounded disabled:opacity-60" disabled>Submit Questions</button>
                 </div>
             `;
@@ -224,7 +260,7 @@
 
             // Enable button only when all 5 inputs are non-empty
             const btnEl = modal.querySelector('#submit-questions');
-            btnEl.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); });
+            btnEl.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
             const inputsAll = modal.querySelectorAll('input[data-qindex]');
             const evaluateFilled = () => {
                 const filled = Array.from(inputsAll).every(inp => (inp.value || '').trim().length > 0);
@@ -232,6 +268,20 @@
             };
             inputsAll.forEach(inp => inp.addEventListener('input', evaluateFilled));
             setTimeout(evaluateFilled, 0);
+
+            // Close modal handlers
+            const closeModal = () => {
+                if (currentOverlay) {
+                    currentOverlay.remove();
+                    currentOverlay = null;
+                }
+            };
+            modal.querySelector('#close-feedback-modal').addEventListener('click', closeModal);
+            modal.querySelector('#cancel-feedback').addEventListener('click', closeModal);
+            // Close on overlay click (outside modal)
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closeModal();
+            });
 
             function submit() {
                 const inputs = modal.querySelectorAll('input[data-qindex]');
@@ -242,44 +292,51 @@
                 }
                 const btn = modal.querySelector('#submit-questions');
                 btn.disabled = true;
-                let fid = item.feedback_id;
+                // Use normalizedItem which has validated feedback_id
+                let fid = normalizedItem.feedback_id;
                 if (!fid) {
-                    try { const s = JSON.parse(localStorage.getItem('pending_feedback_item')||'{}'); fid = s.feedback_id; } catch(e) {}
+                    try {
+                        const s = JSON.parse(localStorage.getItem('pending_feedback_item') || '{}');
+                        fid = s.feedback_id || s.id;
+                    } catch (e) {
+                        console.error('Error parsing stored feedback item:', e);
+                    }
                 }
                 if (!fid) {
                     btn.disabled = false;
+                    console.error('Missing feedback_id. NormalizedItem:', normalizedItem);
                     alert('Unable to submit: missing feedback reference. Please refresh the page.');
                     return;
                 }
-                fetch('{% url 'portal:trainer_feedback_submit' %}', {
+                fetch("{% url 'portal:trainer_feedback_submit' %}", {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/)||[])[1]
+                        'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1]
                     },
                     credentials: 'same-origin',
                     body: JSON.stringify({ feedback_id: fid, questions })
-                }).then(r=>r.json()).then(res=>{
+                }).then(r => r.json()).then(res => {
                     if (res && res.success) {
                         modalOpen = false;
                         overlay.remove();
-                        try { localStorage.removeItem('pending_feedback_item'); } catch (e) {}
+                        try { localStorage.removeItem('pending_feedback_item'); } catch (e) { }
                         window.location.reload();
                     } else {
                         btn.disabled = false;
                         console.error('Submit failed', res);
                         alert(res && res.message ? res.message : 'Failed to submit.');
                     }
-                }).catch(()=>{
+                }).catch(() => {
                     btn.disabled = false;
                     alert('Network error. Try again.');
                 });
             }
-            modal.querySelector('#submit-questions').addEventListener('click', function(e){ e.preventDefault(); submit(); });
+            modal.querySelector('#submit-questions').addEventListener('click', function (e) { e.preventDefault(); submit(); });
         }
 
         function closeFeedbackModalAndClear() {
-            try { localStorage.removeItem('pending_feedback_item'); } catch (e) {}
+            try { localStorage.removeItem('pending_feedback_item'); } catch (e) { }
             if (currentOverlay && currentOverlay.parentNode) {
                 currentOverlay.parentNode.removeChild(currentOverlay);
             }
@@ -287,7 +344,7 @@
             modalOpen = false;
         }
 
-        function enforceIfNeeded(items){
+        function enforceIfNeeded(items) {
             if (items && items.length && !modalOpen) {
                 // For now, open modal for the first pending item; could iterate if multiple
                 openFeedbackModal(items[0]);
@@ -296,26 +353,26 @@
 
         function checkForPendingFeedback() {
             if (modalOpen) return; // Don't check if modal is already open
-            
-            fetch('{% url 'portal:trainer_feedback_pending' %}', { 
+
+            fetch("{% url 'portal:trainer_feedback_pending' %}", {
                 credentials: 'same-origin',
                 cache: 'no-cache'
             })
-            .then(r=>r.json())
-            .then(res=>{
-                console.log('Pending feedback response:', res);
-                if (res && res.success && res.items) {
-                    if (res.items.length) {
-                        enforceIfNeeded(res.items);
-                    } else {
-                        // No pending items anymore: ensure any open/stored modal is cleared
-                        if (modalOpen || localStorage.getItem('pending_feedback_item')) {
-                            closeFeedbackModalAndClear();
+                .then(r => r.json())
+                .then(res => {
+                    console.log('Pending feedback response:', res);
+                    if (res && res.success && res.items) {
+                        if (res.items.length) {
+                            enforceIfNeeded(res.items);
+                        } else {
+                            // No pending items anymore: ensure any open/stored modal is cleared
+                            if (modalOpen || localStorage.getItem('pending_feedback_item')) {
+                                closeFeedbackModalAndClear();
+                            }
                         }
                     }
-                }
-            })
-            .catch(()=>{});
+                })
+                .catch(() => { });
         }
 
         // Initial check
@@ -324,28 +381,33 @@
             const stored = localStorage.getItem('pending_feedback_item');
             if (stored) {
                 const s = JSON.parse(stored);
-                // Open a minimal modal immediately; polling will refresh if details available
-                openFeedbackModal({
-                    feedback_id: s.feedback_id,
-                    trainer_course_id: s.trainer_course_id,
-                    course_name: s.course_name,
-                    batch: s.batch,
-                    forced: s.forced
-                });
+                // Only open if we have a valid feedback_id
+                if (s.feedback_id) {
+                    openFeedbackModal({
+                        feedback_id: s.feedback_id,
+                        trainer_course_id: s.trainer_course_id,
+                        course_name: s.course_name,
+                        batch: s.batch,
+                        forced: s.forced
+                    });
+                } else {
+                    // Clear stale/invalid localStorage entry
+                    localStorage.removeItem('pending_feedback_item');
+                }
             }
-        } catch (e) {}
+        } catch (e) { localStorage.removeItem('pending_feedback_item'); }
 
         if (!modalOpen && pendingFromContext && pendingFromContext.length) {
             enforceIfNeeded(pendingFromContext);
         } else {
             checkForPendingFeedback();
         }
-        
+
         // Start polling every 10 seconds for admin-triggered modals
-        pollInterval = setInterval(checkForPendingFeedback, 10000);
-        
+        // pollInterval = setInterval(checkForPendingFeedback, 10000);
+
         // Clean up polling when page unloads
-        window.addEventListener('beforeunload', function() {
+        window.addEventListener('beforeunload', function () {
             if (pollInterval) {
                 clearInterval(pollInterval);
             }
