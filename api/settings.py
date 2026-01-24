@@ -92,6 +92,7 @@ pg_host = os.environ.get("PGHOST", "localhost")
 is_remote = pg_host != "localhost" and ("supabase" in pg_host or "pooler" in pg_host)
 
 if is_remote and not os.environ.get("PGPASSWORD"):
+    print("CRITICAL ERROR: PGPASSWORD environment variable is missing!")
     raise ValueError("Missing PGPASSWORD environment variable for remote Supabase connection.")
 
 DATABASES = {
