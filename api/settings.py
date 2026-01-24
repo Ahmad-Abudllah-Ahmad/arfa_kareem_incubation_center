@@ -195,6 +195,7 @@ LOGOUT_REDIRECT_URL = 'portal:portal_login'
 # Session cookie hardening (host-scoped by default; secure in production)
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 # PERFORMANCE: Use database-backed sessions with caching
 SESSION_ENGINE = 'django.contrib.sessions.backends.cached_db'
