@@ -87,34 +87,35 @@ TEMPLATES = [
 WSGI_APPLICATION = 'api.wsgi.app'
 
 # ## Database configuration with connection pooling
-# Strict Database Configuration: Supabase Only
+# Database configuration
+# STRATEGY: Prefer Supabase (PostgreSQL), but fallback to SQLite if credentials are missing.
+# This prevents build crashes on Vercel where 'collectstatic' runs without full production secrets.
 pg_host = os.environ.get("PGHOST", "localhost")
+pg_password = os.environ.get("PGPASSWORD")
 is_remote = pg_host != "localhost" and ("supabase" in pg_host or "pooler" in pg_host)
 
-if is_remote and not os.environ.get("PGPASSWORD"):
-    print("CRITICAL ERROR: PGPASSWORD environment variable is missing!")
-    raise ValueError("Missing PGPASSWORD environment variable for remote Supabase connection.")
-
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("PGDATABASE", "postgres"),
-        "USER": os.environ.get("PGUSER", "postgres"),
-        "PASSWORD": os.environ.get("PGPASSWORD", ""),
-        "HOST": pg_host,
-        "PORT": os.environ.get("PGPORT", "5432"),
-        # PERFORMANCE: Keep connections alive for 10 minutes (600 seconds)
-        # This dramatically reduces connection overhead for Supabase on VPS/Container.
-        # However, for Serverless (Vercel/AWS Lambda), we MUST disable persistent 
-        # connections to prevent "closed connection" errors on wake-up.
-        "CONN_MAX_AGE": 0 if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") else 600,
-        # PERFORMANCE: Enable connection health checks
-        "CONN_HEALTH_CHECKS": True,
-        "OPTIONS": {
-            "sslmode": "require",
-        } if is_remote else {}
+if is_remote and pg_password:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("PGDATABASE", "postgres"),
+            "USER": os.environ.get("PGUSER", "postgres"),
+            "PASSWORD": pg_password,
+            "HOST": pg_host,
+            "PORT": os.environ.get("PGPORT", "5432"),
+            "CONN_MAX_AGE": 0 if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") else 600,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": {"sslmode": "require"},
+        }
     }
-}
+else:
+    print(f"WARNING: Using SQLite. (Remote: {is_remote}, Has Pwd: {bool(pg_password)}). Safe for build/local.")
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # PERFORMANCE: In-memory caching for frequently accessed data
 CACHES = {
