@@ -13,7 +13,7 @@ from django.views.decorators.http import require_http_methods
 import json
 import csv
 from datetime import datetime, timedelta
-import pytz
+from zoneinfo import ZoneInfo
 
 from .models import Trainer, TrainerCourse, Lecture, Attendance, AttendanceReport, TrainerWeeklyFeedback, TrainerQuestion
 from .forms import (
@@ -606,14 +606,16 @@ def trainer_create_attendance_for_date(request, trainer_course_id):
     next_number = 1 if not last_lecture else last_lecture.lecture_number + 1
 
     # Use Pakistan time for times
-    pk_tz = pytz.timezone('Asia/Karachi')
+    pk_tz = ZoneInfo('Asia/Karachi')
     now_local = timezone.now().astimezone(pk_tz)
     # Start at 10:00 AM local if creating for past date; otherwise now
     default_start = now_local.replace(hour=10, minute=0, second=0, microsecond=0)
     if target_date == now_local.date():
         start_dt = now_local
     else:
-        start_dt = pk_tz.localize(datetime.combine(target_date, default_start.timetz()))
+        # Use timezone.make_aware or combine with tzinfo if default_start has it
+        # default_start has tzinfo because now_local has it.
+        start_dt = datetime.combine(target_date, default_start.timetz())
     duration_minutes = 60 if ('1_month' in (trainer_course.course.duration or '')) else 90
     end_dt = start_dt + timedelta(minutes=duration_minutes)
 
@@ -687,18 +689,24 @@ def mark_attendance(request, lecture_id):
                 selected_date = None
 
         # Enforce slot rule: if marking for today and current time is before slot end, block save
-        pk_tz = pytz.timezone('Asia/Karachi')
+        pk_tz = ZoneInfo('Asia/Karachi')
         now_local = timezone.now().astimezone(pk_tz)
         target_date = selected_date or lecture.date
         if target_date == now_local.date():
             # Determine slot end
             duration_minutes = 60 if ('1_month' in (lecture.trainer_course.course.duration or '')) else 90
             if lecture.end_time:
-                end_dt = pk_tz.localize(datetime.combine(target_date, lecture.end_time))
+                # TimeField is usually naive, so we make it aware
+                end_dt = timezone.make_aware(datetime.combine(target_date, lecture.end_time), pk_tz)
             else:
                 # Fallback: compute from start_time or assume now + duration
                 base_start = lecture.start_time if lecture.start_time else now_local.time()
-                base_start_dt = pk_tz.localize(datetime.combine(target_date, base_start))
+                # If base_start is naive (from model), make aware. If from now_local, it has tz.
+                if hasattr(base_start, 'tzinfo') and base_start.tzinfo:
+                     base_start_dt = datetime.combine(target_date, base_start)
+                else:
+                     base_start_dt = timezone.make_aware(datetime.combine(target_date, base_start), pk_tz)
+                
                 end_dt = base_start_dt + timedelta(minutes=duration_minutes)
             # Also block if any other ongoing lecture (including this one) hasn't ended yet today
             ongoing_block = False
@@ -708,14 +716,21 @@ def mark_attendance(request, lecture_id):
             )
             for lec in candidate_lectures:
                 if lec.end_time:
-                    lec_end = pk_tz.localize(datetime.combine(target_date, lec.end_time))
+                    lec_end = timezone.make_aware(datetime.combine(target_date, lec.end_time), pk_tz)
                 else:
                     lec_start_time = lec.start_time if lec.start_time else now_local.time()
-                    lec_start = pk_tz.localize(datetime.combine(target_date, lec_start_time))
+                    if hasattr(lec_start_time, 'tzinfo') and lec_start_time.tzinfo:
+                        lec_start = datetime.combine(target_date, lec_start_time)
+                    else:
+                        lec_start = timezone.make_aware(datetime.combine(target_date, lec_start_time), pk_tz)
                     lec_end = lec_start + timedelta(minutes=duration_minutes)
                 # Consider it ongoing if start <= now < end
                 lec_start_cmp = lec.start_time or base_start
-                lec_start_dt_cmp = pk_tz.localize(datetime.combine(target_date, lec_start_cmp))
+                if hasattr(lec_start_cmp, 'tzinfo') and lec_start_cmp.tzinfo:
+                    lec_start_dt_cmp = datetime.combine(target_date, lec_start_cmp)
+                else:
+                    lec_start_dt_cmp = timezone.make_aware(datetime.combine(target_date, lec_start_cmp), pk_tz)
+                
                 if (now_local >= lec_start_dt_cmp) and (now_local < lec_end):
                     ongoing_block = True
                     end_dt = max(end_dt, lec_end)
@@ -737,7 +752,7 @@ def mark_attendance(request, lecture_id):
 
         # If this is the first time marking for this lecture, set start/end based on now but anchor date to selected (if any)
         if not Attendance.objects.filter(lecture=lecture).exists():
-            pk_tz = pytz.timezone('Asia/Karachi')
+            pk_tz = ZoneInfo('Asia/Karachi')
             now = timezone.now().astimezone(pk_tz)
             duration_minutes = 60 if ('1_month' in (lecture.trainer_course.course.duration or '')) else 90
             new_end = now + timedelta(minutes=duration_minutes)
