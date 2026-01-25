@@ -280,7 +280,7 @@ def delete_assignment(request, assignment_id):
 @user_passes_test(is_admin)
 def individual_attendance(request):
     """Admin view for viewing individual student attendance"""
-    students = Student.objects.select_related('batch').all()
+    students = Student.objects.select_related('batch').prefetch_related('courses').all()
     selected_student = None
     attendances = []
     
