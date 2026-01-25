@@ -34,11 +34,11 @@ staticfiles/
 venv/
 env/
 ENV/
-.env
 
 # Editor
-.vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
+config.bat
+node_modules
